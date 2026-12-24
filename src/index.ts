@@ -314,33 +314,40 @@ class ILauncherProxy {
 
 async function setup_proxy_commands(app: JupyterFrontEnd, restorer: ILayoutRestorer) {
   let launcher_pins = [];
-  let module_map: Record<string, string[]>;
+  let module_map: Record<string, string[]> = {};
 
-  const pin_response = await fetch(
-    PageConfig.getBaseUrl() + 'module/launcher-pins',
-    {
-      headers: moduleAPI._head_auth,
-    },
-  );
-  if (pin_response.ok) {
-    const data = await pin_response.json();
-    launcher_pins = data.launcher_pins.map(pin => pin.toLowerCase())
-  } else {
-    console.log('jupyter-{lmod/tmod}: could not communicate with jupyter-{lmod/tmod} API.');
+  try {
+    const pin_response = await fetch(
+      PageConfig.getBaseUrl() + 'module/launcher-pins',
+      {
+        headers: moduleAPI._head_auth,
+      },
+    );
+    if (pin_response.ok) {
+      const data = await pin_response.json();
+      launcher_pins = data.launcher_pins.map(pin => pin.toLowerCase())
+    } else {
+      console.log('jupyter-{lmod/tmod}: could not communicate with jupyter-{lmod/tmod} API.');
+    }
+  } catch (error) {
+    console.log('jupyter-{lmod/tmod}: could not communicate with jupyter-{lmod/tmod} API.', error);
   }
 
-  const module_map_response = await fetch(
-    PageConfig.getBaseUrl() + 'module/launcher-module-map',
-    {
-      headers: moduleAPI._head_auth,
-    },
-  );
-  if (module_map_response.ok) {
-    const data = await module_map_response.json();
-    module_map = data.launcher_module_map;
-  } else {
-    console.log('jupyter-{lmod/tmod}: could not communicate with jupyter-{lmod/tmod} API.');
-    module_map = {};
+  try {
+    const module_map_response = await fetch(
+      PageConfig.getBaseUrl() + 'module/launcher-module-map',
+      {
+        headers: moduleAPI._head_auth,
+      },
+    );
+    if (module_map_response.ok) {
+      const data = await module_map_response.json();
+      module_map = data.launcher_module_map;
+    } else {
+      console.log('jupyter-{lmod/tmod}: could not communicate with jupyter-{lmod/tmod} API.');
+    }
+  } catch (error) {
+    console.log('jupyter-{lmod/tmod}: could not communicate with jupyter-{lmod/tmod} API.', error);
   }
 
   let tmp_launcher = new ILauncherProxy(launcher_pins);
